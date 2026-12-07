@@ -35,6 +35,10 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON MotionCorrection TO ispyb_expeye_acquisi
 GRANT SELECT, INSERT, UPDATE, DELETE ON TiltImageAlignment TO ispyb_expeye_acquisition_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON CTF TO ispyb_expeye_acquisition_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ParticlePicker TO ispyb_expeye_acquisition_role;
+GRANT SELECT, INSERT, UPDATE ON ParticleClassification TO ispyb_expeye_acquisition_role;
+GRANT SELECT, INSERT, UPDATE ON ParticleClassificationGroup TO ispyb_expeye_acquisition_role;
+GRANT SELECT, INSERT, UPDATE ON ParticleClassification_has_CryoemInitialModel TO ispyb_expeye_acquisition_role;
+GRANT SELECT, INSERT, UPDATE ON CryoemInitialModel TO ispyb_expeye_acquisition_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON Movie TO ispyb_expeye_acquisition_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON FoilHole TO ispyb_expeye_acquisition_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON GridSquare TO ispyb_expeye_acquisition_role;
