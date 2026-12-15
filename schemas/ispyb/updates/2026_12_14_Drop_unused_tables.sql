@@ -1,4 +1,4 @@
-INSERT IGNORE INTO SchemaStatus (scriptName, schemaStatus) VALUES ('2026_12_15_Drop_unused_tables.sql', 'ONGOING');
+INSERT IGNORE INTO SchemaStatus (scriptName, schemaStatus) VALUES ('2026_12_14_Drop_unused_tables.sql', 'ONGOING');
 
 DROP TABLE IF EXISTS `AutoProcStatus`;
 DROP TABLE IF EXISTS `BeamlineAction`;
@@ -28,4 +28,4 @@ DROP TABLE IF EXISTS `XFEFluorescenceComposite`;
 
 DROP TABLE IF EXISTS `BF_automationError`;
 
-UPDATE SchemaStatus SET schemaStatus = 'DONE' WHERE scriptName = '2026_12_15_Drop_unused_tables.sql';
+UPDATE SchemaStatus SET schemaStatus = 'DONE' WHERE scriptName = '2026_12_14_Drop_unused_tables.sql';
