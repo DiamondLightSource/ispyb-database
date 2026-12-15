@@ -11,7 +11,6 @@ Schedule
 ScheduleComponent
 Imager
 Detector
-DewarLocationList
 BF_component
 BF_subcomponent
 BF_system
