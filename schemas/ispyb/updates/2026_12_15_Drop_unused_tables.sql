@@ -9,7 +9,7 @@ DROP TABLE IF EXISTS `CrystalComposition`;
 DROP TABLE IF EXISTS `DataAcquisition`;
 DROP TABLE IF EXISTS `IspybReference`;
 DROP TABLE IF EXISTS `ModelBuilding`;
-DROP TABLE IF EXISTS `PDBEntry_has_AutoProcProgram`;
+-- DROP TABLE IF EXISTS `PDBEntry_has_AutoProcProgram`;
 DROP TABLE IF EXISTS `SampleComposition`;
 DROP TABLE IF EXISTS `Sleeve`;
 
