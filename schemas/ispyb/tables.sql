@@ -62,6 +62,7 @@ CREATE TABLE `Atlas` (
   `hasMagenta` tinyint(1) DEFAULT 0 COMMENT 'Whether atlas has magenta channel',
   `hasGrey` tinyint(1) DEFAULT 0 COMMENT 'Whether atlas has grey channel',
   `mode` enum('Bright Field and Fluorescent','Bright Field','Fluorescent','Tomography','Single Particle') DEFAULT NULL COMMENT 'Collection mode',
+  `atlasType` enum('ROI','Tilescan') NOT NULL,
   PRIMARY KEY (`atlasId`),
   KEY `Atlas_fk_dataCollectionGroupId` (`dataCollectionGroupId`),
   CONSTRAINT `Atlas_fk_dataCollectionGroupId` FOREIGN KEY (`dataCollectionGroupId`) REFERENCES `DataCollectionGroup` (`dataCollectionGroupId`) ON UPDATE CASCADE
@@ -236,49 +237,6 @@ CREATE TABLE `AutoProcScaling_has_Int` (
   KEY `AutoProcScal_has_IntIdx2` (`autoProcIntegrationId`),
   CONSTRAINT `AutoProcScaling_has_IntFk1` FOREIGN KEY (`autoProcScalingId`) REFERENCES `AutoProcScaling` (`autoProcScalingId`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `AutoProcScaling_has_IntFk2` FOREIGN KEY (`autoProcIntegrationId`) REFERENCES `AutoProcIntegration` (`autoProcIntegrationId`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `AutoProcStatus`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `AutoProcStatus` (
-  `autoProcStatusId` int(11) NOT NULL AUTO_INCREMENT COMMENT 'Primary key (auto-incremented)',
-  `autoProcIntegrationId` int(10) unsigned NOT NULL,
-  `step` enum('Indexing','Integration','Correction','Scaling','Importing') NOT NULL COMMENT 'autoprocessing step',
-  `status` enum('Launched','Successful','Failed') NOT NULL COMMENT 'autoprocessing status',
-  `comments` varchar(1024) DEFAULT NULL COMMENT 'comments',
-  `bltimeStamp` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  PRIMARY KEY (`autoProcStatusId`),
-  KEY `AutoProcStatus_FKIndex1` (`autoProcIntegrationId`),
-  CONSTRAINT `AutoProcStatus_ibfk_1` FOREIGN KEY (`autoProcIntegrationId`) REFERENCES `AutoProcIntegration` (`autoProcIntegrationId`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='AutoProcStatus table is linked to AutoProcIntegration';
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `BF_automationError`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `BF_automationError` (
-  `automationErrorId` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `errorType` varchar(40) NOT NULL,
-  `solution` text DEFAULT NULL,
-  PRIMARY KEY (`automationErrorId`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `BF_automationFault`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `BF_automationFault` (
-  `automationFaultId` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `automationErrorId` int(10) unsigned DEFAULT NULL,
-  `containerId` int(10) unsigned DEFAULT NULL,
-  `severity` enum('1','2','3') DEFAULT NULL,
-  `stacktrace` text DEFAULT NULL,
-  `resolved` tinyint(1) DEFAULT NULL,
-  `faultTimeStamp` timestamp NOT NULL DEFAULT current_timestamp(),
-  PRIMARY KEY (`automationFaultId`),
-  KEY `BF_automationFault_ibfk1` (`automationErrorId`),
-  KEY `BF_automationFault_ibfk2` (`containerId`),
-  CONSTRAINT `BF_automationFault_ibfk1` FOREIGN KEY (`automationErrorId`) REFERENCES `BF_automationError` (`automationErrorId`),
-  CONSTRAINT `BF_automationFault_ibfk2` FOREIGN KEY (`containerId`) REFERENCES `Container` (`containerId`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `BF_component`;
@@ -518,26 +476,6 @@ CREATE TABLE `BLSampleImage` (
   CONSTRAINT `BLSampleImage_fk3` FOREIGN KEY (`blSampleImageScoreId`) REFERENCES `BLSampleImageScore` (`blSampleImageScoreId`) ON DELETE NO ACTION ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `BLSampleImageAnalysis`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `BLSampleImageAnalysis` (
-  `blSampleImageAnalysisId` int(11) unsigned NOT NULL AUTO_INCREMENT,
-  `blSampleImageId` int(11) unsigned DEFAULT NULL,
-  `oavSnapshotBefore` varchar(255) DEFAULT NULL,
-  `oavSnapshotAfter` varchar(255) DEFAULT NULL,
-  `deltaX` int(11) DEFAULT NULL,
-  `deltaY` int(11) DEFAULT NULL,
-  `goodnessOfFit` float DEFAULT NULL,
-  `scaleFactor` float DEFAULT NULL,
-  `resultCode` varchar(15) DEFAULT NULL,
-  `matchStartTimeStamp` timestamp NULL DEFAULT current_timestamp(),
-  `matchEndTimeStamp` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`blSampleImageAnalysisId`),
-  KEY `BLSampleImageAnalysis_ibfk1` (`blSampleImageId`),
-  CONSTRAINT `BLSampleImageAnalysis_ibfk1` FOREIGN KEY (`blSampleImageId`) REFERENCES `BLSampleImage` (`blSampleImageId`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `BLSampleImageAutoScoreClass`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -559,25 +497,6 @@ CREATE TABLE `BLSampleImageAutoScoreSchema` (
   `enabled` tinyint(1) DEFAULT 1 COMMENT 'Whether this schema is enabled (could be configurable in the UI)',
   PRIMARY KEY (`blSampleImageAutoScoreSchemaId`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='Scoring schema name and whether it is enabled';
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `BLSampleImageMeasurement`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `BLSampleImageMeasurement` (
-  `blSampleImageMeasurementId` int(11) unsigned NOT NULL AUTO_INCREMENT,
-  `blSampleImageId` int(11) unsigned NOT NULL,
-  `blSubSampleId` int(11) unsigned DEFAULT NULL,
-  `startPosX` double DEFAULT NULL,
-  `startPosY` double DEFAULT NULL,
-  `endPosX` double DEFAULT NULL,
-  `endPosY` double DEFAULT NULL,
-  `blTimeStamp` datetime DEFAULT NULL,
-  PRIMARY KEY (`blSampleImageMeasurementId`),
-  KEY `BLSampleImageMeasurement_ibfk_1` (`blSampleImageId`),
-  KEY `BLSampleImageMeasurement_ibfk_2` (`blSubSampleId`),
-  CONSTRAINT `BLSampleImageMeasurement_ibfk_1` FOREIGN KEY (`blSampleImageId`) REFERENCES `BLSampleImage` (`blSampleImageId`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `BLSampleImageMeasurement_ibfk_2` FOREIGN KEY (`blSubSampleId`) REFERENCES `BLSubSample` (`blSubSampleId`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='For measuring crystal growth over time';
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `BLSampleImageScore`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -602,21 +521,6 @@ CREATE TABLE `BLSampleImage_has_AutoScoreClass` (
   CONSTRAINT `BLSampleImage_has_AutoScoreClass_fk1` FOREIGN KEY (`blSampleImageId`) REFERENCES `BLSampleImage` (`blSampleImageId`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `BLSampleImage_has_AutoScoreClass_fk2` FOREIGN KEY (`blSampleImageAutoScoreClassId`) REFERENCES `BLSampleImageAutoScoreClass` (`blSampleImageAutoScoreClassId`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='Many-to-many relationship between drop images and thing being scored, as well as the actual probability (score) that the drop image contains that thing';
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `BLSampleImage_has_Positioner`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `BLSampleImage_has_Positioner` (
-  `blSampleImageHasPositionerId` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `blSampleImageId` int(10) unsigned NOT NULL,
-  `positionerId` int(10) unsigned NOT NULL,
-  `value` float DEFAULT NULL COMMENT 'The position of this positioner for this blsampleimage',
-  PRIMARY KEY (`blSampleImageHasPositionerId`),
-  KEY `BLSampleImageHasPositioner_ibfk1` (`blSampleImageId`),
-  KEY `BLSampleImageHasPositioner_ibfk2` (`positionerId`),
-  CONSTRAINT `BLSampleImageHasPositioner_ibfk1` FOREIGN KEY (`blSampleImageId`) REFERENCES `BLSampleImage` (`blSampleImageId`),
-  CONSTRAINT `BLSampleImageHasPositioner_ibfk2` FOREIGN KEY (`positionerId`) REFERENCES `Positioner` (`positionerId`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Allows a BLSampleImage to store motor positions along with the image';
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `BLSamplePosition`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -697,20 +601,6 @@ CREATE TABLE `BLSample_has_Ligand` (
   CONSTRAINT `BLSample_has_Ligand_fk2` FOREIGN KEY (`ligandId`) REFERENCES `Ligand` (`ligandId`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Junction table for BLSample and Ligand';
 /*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `BLSample_has_Positioner`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `BLSample_has_Positioner` (
-  `blSampleHasPositioner` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `blSampleId` int(10) unsigned NOT NULL,
-  `positionerId` int(10) unsigned NOT NULL,
-  PRIMARY KEY (`blSampleHasPositioner`),
-  KEY `BLSampleHasPositioner_ibfk1` (`blSampleId`),
-  KEY `BLSampleHasPositioner_ibfk2` (`positionerId`),
-  CONSTRAINT `BLSampleHasPositioner_ibfk1` FOREIGN KEY (`blSampleId`) REFERENCES `BLSample` (`blSampleId`),
-  CONSTRAINT `BLSampleHasPositioner_ibfk2` FOREIGN KEY (`positionerId`) REFERENCES `Positioner` (`positionerId`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `BLSession`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -747,19 +637,6 @@ CREATE TABLE `BLSession` (
   CONSTRAINT `BLSession_ibfk_2` FOREIGN KEY (`beamLineSetupId`) REFERENCES `BeamLineSetup` (`beamLineSetupId`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `BLSession_has_SCPosition`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `BLSession_has_SCPosition` (
-  `blsessionhasscpositionid` int(11) unsigned NOT NULL AUTO_INCREMENT,
-  `blsessionid` int(11) unsigned NOT NULL,
-  `scContainer` smallint(5) unsigned DEFAULT NULL COMMENT 'Position of container within sample changer',
-  `containerPosition` smallint(5) unsigned DEFAULT NULL COMMENT 'Position of sample within container',
-  PRIMARY KEY (`blsessionhasscpositionid`),
-  KEY `blsession_has_scposition_FK1` (`blsessionid`),
-  CONSTRAINT `blsession_has_scposition_FK1` FOREIGN KEY (`blsessionid`) REFERENCES `BLSession` (`sessionId`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `BLSubSample`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -793,35 +670,6 @@ CREATE TABLE `BLSubSample` (
   CONSTRAINT `BLSubSample_positionfk_2` FOREIGN KEY (`position2Id`) REFERENCES `Position` (`positionId`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `BLSubSample_has_Positioner`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `BLSubSample_has_Positioner` (
-  `blSubSampleHasPositioner` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `blSubSampleId` int(10) unsigned NOT NULL,
-  `positionerId` int(10) unsigned NOT NULL,
-  PRIMARY KEY (`blSubSampleHasPositioner`),
-  KEY `BLSubSampleHasPositioner_ibfk1` (`blSubSampleId`),
-  KEY `BLSubSampleHasPositioner_ibfk2` (`positionerId`),
-  CONSTRAINT `BLSubSampleHasPositioner_ibfk1` FOREIGN KEY (`blSubSampleId`) REFERENCES `BLSubSample` (`blSubSampleId`),
-  CONSTRAINT `BLSubSampleHasPositioner_ibfk2` FOREIGN KEY (`positionerId`) REFERENCES `Positioner` (`positionerId`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `BeamApertures`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `BeamApertures` (
-  `beamAperturesid` int(11) unsigned NOT NULL AUTO_INCREMENT,
-  `beamlineStatsId` int(11) unsigned DEFAULT NULL,
-  `flux` double DEFAULT NULL,
-  `x` float DEFAULT NULL,
-  `y` float DEFAULT NULL,
-  `apertureSize` smallint(5) unsigned DEFAULT NULL,
-  PRIMARY KEY (`beamAperturesid`),
-  KEY `beamapertures_FK1` (`beamlineStatsId`),
-  CONSTRAINT `beamapertures_FK1` FOREIGN KEY (`beamlineStatsId`) REFERENCES `BeamlineStats` (`beamlineStatsId`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `BeamCalendar`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -832,20 +680,6 @@ CREATE TABLE `BeamCalendar` (
   `startDate` datetime NOT NULL,
   `endDate` datetime NOT NULL,
   PRIMARY KEY (`beamCalendarId`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `BeamCentres`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `BeamCentres` (
-  `beamCentresid` int(11) unsigned NOT NULL AUTO_INCREMENT,
-  `beamlineStatsId` int(11) unsigned DEFAULT NULL,
-  `x` float DEFAULT NULL,
-  `y` float DEFAULT NULL,
-  `zoom` tinyint(3) unsigned DEFAULT NULL,
-  PRIMARY KEY (`beamCentresid`),
-  KEY `beamCentres_FK1` (`beamlineStatsId`),
-  CONSTRAINT `beamCentres_FK1` FOREIGN KEY (`beamlineStatsId`) REFERENCES `BeamlineStats` (`beamlineStatsId`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `BeamLineSetup`;
@@ -903,42 +737,6 @@ CREATE TABLE `BeamLineSetup` (
   PRIMARY KEY (`beamLineSetupId`),
   KEY `BeamLineSetup_ibfk_1` (`detectorId`),
   CONSTRAINT `BeamLineSetup_ibfk_1` FOREIGN KEY (`detectorId`) REFERENCES `Detector` (`detectorId`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `BeamlineAction`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `BeamlineAction` (
-  `beamlineActionId` int(11) unsigned NOT NULL AUTO_INCREMENT,
-  `sessionId` int(11) unsigned DEFAULT NULL,
-  `startTimestamp` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `endTimestamp` timestamp NOT NULL DEFAULT '0000-00-00 00:00:00',
-  `message` varchar(255) DEFAULT NULL,
-  `parameter` varchar(50) DEFAULT NULL,
-  `value` varchar(30) DEFAULT NULL,
-  `loglevel` enum('DEBUG','CRITICAL','INFO') DEFAULT NULL,
-  `status` enum('PAUSED','RUNNING','TERMINATED','COMPLETE','ERROR','EPICSFAIL') DEFAULT NULL,
-  PRIMARY KEY (`beamlineActionId`),
-  KEY `BeamlineAction_ibfk1` (`sessionId`),
-  CONSTRAINT `BeamlineAction_ibfk1` FOREIGN KEY (`sessionId`) REFERENCES `BLSession` (`sessionId`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `BeamlineStats`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `BeamlineStats` (
-  `beamlineStatsId` int(11) unsigned NOT NULL AUTO_INCREMENT,
-  `beamline` varchar(10) DEFAULT NULL,
-  `recordTimeStamp` datetime DEFAULT NULL,
-  `ringCurrent` float DEFAULT NULL,
-  `energy` float DEFAULT NULL,
-  `gony` float DEFAULT NULL,
-  `beamW` float DEFAULT NULL,
-  `beamH` float DEFAULT NULL,
-  `flux` double DEFAULT NULL,
-  `scanFileW` varchar(255) DEFAULT NULL,
-  `scanFileH` varchar(255) DEFAULT NULL,
-  PRIMARY KEY (`beamlineStatsId`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `CTF`;
@@ -1342,26 +1140,6 @@ CREATE TABLE `Crystal` (
   CONSTRAINT `Crystal_ibfk_2` FOREIGN KEY (`diffractionPlanId`) REFERENCES `DiffractionPlan` (`diffractionPlanId`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `CrystalComposition`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `CrystalComposition` (
-  `crystalCompositionId` int(11) unsigned NOT NULL AUTO_INCREMENT,
-  `componentId` int(11) unsigned NOT NULL,
-  `crystalId` int(11) unsigned NOT NULL,
-  `concentrationTypeId` int(10) unsigned DEFAULT NULL,
-  `abundance` float DEFAULT NULL COMMENT 'Abundance or concentration in the unit defined by concentrationTypeId.',
-  `ratio` float DEFAULT NULL,
-  `pH` float DEFAULT NULL,
-  PRIMARY KEY (`crystalCompositionId`),
-  KEY `componentId` (`componentId`),
-  KEY `crystalId` (`crystalId`),
-  KEY `concentrationTypeId` (`concentrationTypeId`),
-  CONSTRAINT `CrystalComposition_ibfk_1` FOREIGN KEY (`componentId`) REFERENCES `Component` (`componentId`),
-  CONSTRAINT `CrystalComposition_ibfk_2` FOREIGN KEY (`crystalId`) REFERENCES `Crystal` (`crystalId`),
-  CONSTRAINT `CrystalComposition_ibfk_3` FOREIGN KEY (`concentrationTypeId`) REFERENCES `ConcentrationType` (`concentrationTypeId`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Links a crystal to its components with a specified abundance or ratio.';
-/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `Crystal_has_UUID`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -1374,19 +1152,6 @@ CREATE TABLE `Crystal_has_UUID` (
   KEY `Crystal_has_UUID_FKIndex1` (`crystalId`),
   KEY `Crystal_has_UUID_FKIndex2` (`UUID`),
   CONSTRAINT `ibfk_1` FOREIGN KEY (`crystalId`) REFERENCES `Crystal` (`crystalId`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `DataAcquisition`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `DataAcquisition` (
-  `dataAcquisitionId` int(10) NOT NULL AUTO_INCREMENT,
-  `sampleCellId` int(10) NOT NULL,
-  `framesCount` varchar(45) DEFAULT NULL,
-  `energy` varchar(45) DEFAULT NULL,
-  `waitTime` varchar(45) DEFAULT NULL,
-  `detectorDistance` varchar(45) DEFAULT NULL,
-  PRIMARY KEY (`dataAcquisitionId`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `DataCollection`;
@@ -1684,15 +1449,6 @@ CREATE TABLE `DewarLocation` (
   `courierTrackingNumber` varchar(128) DEFAULT NULL COMMENT 'Tracking number of the shippment',
   PRIMARY KEY (`eventId`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='ISPyB Dewar location table';
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `DewarLocationList`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `DewarLocationList` (
-  `locationId` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `locationName` varchar(128) NOT NULL DEFAULT '' COMMENT 'Location',
-  PRIMARY KEY (`locationId`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='List of locations for dewars';
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `DewarRegistry`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -2140,28 +1896,6 @@ CREATE TABLE `InspectionType` (
   PRIMARY KEY (`inspectionTypeId`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `IspybCrystalClass`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `IspybCrystalClass` (
-  `crystalClassId` int(11) NOT NULL AUTO_INCREMENT,
-  `crystalClass_code` varchar(20) NOT NULL,
-  `crystalClass_name` varchar(255) NOT NULL,
-  PRIMARY KEY (`crystalClassId`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='ISPyB crystal class values';
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `IspybReference`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `IspybReference` (
-  `referenceId` int(11) unsigned NOT NULL AUTO_INCREMENT COMMENT 'Primary key (auto-incremented)',
-  `referenceName` varchar(255) DEFAULT NULL COMMENT 'reference name',
-  `referenceUrl` varchar(1024) DEFAULT NULL COMMENT 'url of the reference',
-  `referenceBibtext` blob DEFAULT NULL COMMENT 'bibtext value of the reference',
-  `beamline` enum('All','ID14-4','ID23-1','ID23-2','ID29','XRF','AllXRF','Mesh') DEFAULT NULL COMMENT 'beamline involved',
-  PRIMARY KEY (`referenceId`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `LDAPSearchBase`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -2384,26 +2118,6 @@ CREATE TABLE `MillingStepName` (
   `recipe` varchar(45) NOT NULL,
   PRIMARY KEY (`millingStepNameId`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Milling step names and recipes';
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `ModelBuilding`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `ModelBuilding` (
-  `modelBuildingId` int(11) unsigned NOT NULL AUTO_INCREMENT COMMENT 'Primary key (auto-incremented)',
-  `phasingAnalysisId` int(11) unsigned NOT NULL COMMENT 'Related phasing analysis item',
-  `phasingProgramRunId` int(11) unsigned NOT NULL COMMENT 'Related program item',
-  `spaceGroupId` int(10) unsigned DEFAULT NULL COMMENT 'Related spaceGroup',
-  `lowRes` double DEFAULT NULL,
-  `highRes` double DEFAULT NULL,
-  `recordTimeStamp` datetime DEFAULT NULL COMMENT 'Creation or last update date/time',
-  PRIMARY KEY (`modelBuildingId`),
-  KEY `ModelBuilding_FKIndex1` (`phasingAnalysisId`),
-  KEY `ModelBuilding_FKIndex2` (`phasingProgramRunId`),
-  KEY `ModelBuilding_FKIndex3` (`spaceGroupId`),
-  CONSTRAINT `ModelBuilding_phasingAnalysisfk_1` FOREIGN KEY (`phasingAnalysisId`) REFERENCES `PhasingAnalysis` (`phasingAnalysisId`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `ModelBuilding_phasingProgramRunfk_1` FOREIGN KEY (`phasingProgramRunId`) REFERENCES `PhasingProgramRun` (`phasingProgramRunId`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `ModelBuilding_spaceGroupfk_1` FOREIGN KEY (`spaceGroupId`) REFERENCES `SpaceGroup` (`spaceGroupId`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `MotionCorrection`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -2797,16 +2511,6 @@ CREATE TABLE `Position` (
   KEY `Position_FKIndex1` (`relativePositionId`),
   CONSTRAINT `Position_relativePositionfk_1` FOREIGN KEY (`relativePositionId`) REFERENCES `Position` (`positionId`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `Positioner`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Positioner` (
-  `positionerId` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `positioner` varchar(50) NOT NULL,
-  `value` float NOT NULL,
-  PRIMARY KEY (`positionerId`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='An arbitrary positioner and its value, could be e.g. a motor. Allows for instance to store some positions with a sample or subsample';
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `PreparePhasingData`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -3225,26 +2929,6 @@ CREATE TABLE `SW_onceToken` (
   CONSTRAINT `SW_onceToken_fk2` FOREIGN KEY (`proposalId`) REFERENCES `Proposal` (`proposalId`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='One-time use tokens needed for token auth in order to grant access to file downloads and webcams (and some images)';
 /*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `SampleComposition`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `SampleComposition` (
-  `sampleCompositionId` int(11) unsigned NOT NULL AUTO_INCREMENT,
-  `componentId` int(11) unsigned NOT NULL,
-  `blSampleId` int(11) unsigned NOT NULL,
-  `concentrationTypeId` int(11) unsigned DEFAULT NULL,
-  `abundance` float DEFAULT NULL COMMENT 'Abundance or concentration in the unit defined by concentrationTypeId.',
-  `ratio` float DEFAULT NULL,
-  `pH` float DEFAULT NULL,
-  PRIMARY KEY (`sampleCompositionId`),
-  KEY `componentId` (`componentId`),
-  KEY `blSampleId` (`blSampleId`),
-  KEY `concentrationTypeId` (`concentrationTypeId`),
-  CONSTRAINT `SampleComposition_ibfk_1` FOREIGN KEY (`componentId`) REFERENCES `Component` (`componentId`),
-  CONSTRAINT `SampleComposition_ibfk_2` FOREIGN KEY (`blSampleId`) REFERENCES `BLSample` (`blSampleId`),
-  CONSTRAINT `SampleComposition_ibfk_3` FOREIGN KEY (`concentrationTypeId`) REFERENCES `ConcentrationType` (`concentrationTypeId`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Links a sample to its components with a specified abundance or ratio.';
-/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `ScanParametersModel`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -3651,17 +3335,6 @@ CREATE TABLE `ShippingHasSession` (
   CONSTRAINT `ShippingHasSession_ibfk_2` FOREIGN KEY (`sessionId`) REFERENCES `BLSession` (`sessionId`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `Sleeve`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Sleeve` (
-  `sleeveId` tinyint(3) unsigned NOT NULL COMMENT 'The unique sleeve id 1...255 which also identifies its home location in the freezer',
-  `location` tinyint(3) unsigned DEFAULT NULL COMMENT 'NULL == freezer, 1...255 for local storage locations',
-  `lastMovedToFreezer` timestamp NOT NULL DEFAULT current_timestamp(),
-  `lastMovedFromFreezer` timestamp NULL DEFAULT current_timestamp(),
-  PRIMARY KEY (`sleeveId`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='Registry of ice-filled sleeves used to cool plates whilst on the goniometer';
-/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `SpaceGroup`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -3808,27 +3481,6 @@ CREATE TABLE `UserGroup_has_Person` (
   CONSTRAINT `userGroup_has_Person_fk1` FOREIGN KEY (`userGroupId`) REFERENCES `UserGroup` (`userGroupId`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `userGroup_has_Person_fk2` FOREIGN KEY (`personId`) REFERENCES `Person` (`personId`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `XFEFluorescenceComposite`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `XFEFluorescenceComposite` (
-  `xfeFluorescenceCompositeId` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `r` int(10) unsigned NOT NULL COMMENT 'Red layer',
-  `g` int(10) unsigned NOT NULL COMMENT 'Green layer',
-  `b` int(10) unsigned NOT NULL COMMENT 'Blue layer',
-  `rOpacity` float NOT NULL DEFAULT 1 COMMENT 'Red layer opacity',
-  `bOpacity` float NOT NULL DEFAULT 1 COMMENT 'Red layer opacity',
-  `gOpacity` float NOT NULL DEFAULT 1 COMMENT 'Red layer opacity',
-  `opacity` float NOT NULL DEFAULT 1 COMMENT 'Total map opacity',
-  PRIMARY KEY (`xfeFluorescenceCompositeId`),
-  KEY `XFEFluorescenceComposite_ibfk1` (`r`),
-  KEY `XFEFluorescenceComposite_ibfk2` (`g`),
-  KEY `XFEFluorescenceComposite_ibfk3` (`b`),
-  CONSTRAINT `XFEFluorescenceComposite_ibfk1` FOREIGN KEY (`r`) REFERENCES `XRFFluorescenceMapping` (`xrfFluorescenceMappingId`),
-  CONSTRAINT `XFEFluorescenceComposite_ibfk2` FOREIGN KEY (`g`) REFERENCES `XRFFluorescenceMapping` (`xrfFluorescenceMappingId`),
-  CONSTRAINT `XFEFluorescenceComposite_ibfk3` FOREIGN KEY (`b`) REFERENCES `XRFFluorescenceMapping` (`xrfFluorescenceMappingId`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='A composite XRF map composed of three XRFFluorescenceMapping entries creating r, g, b layers';
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `XFEFluorescenceSpectrum`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
