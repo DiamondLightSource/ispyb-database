@@ -123,22 +123,22 @@ GRANT EXECUTE ON PROCEDURE upsert_movie TO 'ispyb_processing';
 GRANT EXECUTE ON PROCEDURE upsert_dewar TO 'ispyb_processing';
 
 GRANT EXECUTE ON PROCEDURE upsert_session_for_proposal_code_number TO 'ispyb_processing';
-GRANT EXECUTE ON PROCEDURE upsert_robot_action TO 'ispyb_processing';
-GRANT EXECUTE ON PROCEDURE upsert_fluo_mapping TO 'ispyb_processing';
-GRANT EXECUTE ON PROCEDURE upsert_fluo_mapping_roi TO 'ispyb_processing';
-GRANT EXECUTE ON PROCEDURE upsert_xfe_fluo_spectrum TO 'ispyb_processing';
-GRANT EXECUTE ON PROCEDURE upsert_energy_scan TO 'ispyb_processing';
+-- GRANT EXECUTE ON PROCEDURE upsert_robot_action TO 'ispyb_processing';
+-- GRANT EXECUTE ON PROCEDURE upsert_fluo_mapping TO 'ispyb_processing';
+-- GRANT EXECUTE ON PROCEDURE upsert_fluo_mapping_roi TO 'ispyb_processing';
+-- GRANT EXECUTE ON PROCEDURE upsert_xfe_fluo_spectrum TO 'ispyb_processing';
+-- GRANT EXECUTE ON PROCEDURE upsert_energy_scan TO 'ispyb_processing';
 GRANT EXECUTE ON PROCEDURE upsert_dc_file_attachment TO 'ispyb_processing';
 GRANT EXECUTE ON PROCEDURE retrieve_dewars_for_proposal_code_number TO 'ispyb_processing';
 
-GRANT EXECUTE ON PROCEDURE upsert_person TO 'ispyb_processing';
-GRANT EXECUTE ON PROCEDURE upsert_proposal_has_person TO 'ispyb_processing';
-GRANT EXECUTE ON PROCEDURE upsert_session_has_person TO 'ispyb_processing';
+-- GRANT EXECUTE ON PROCEDURE upsert_person TO 'ispyb_processing';
+-- GRANT EXECUTE ON PROCEDURE upsert_proposal_has_person TO 'ispyb_processing';
+-- GRANT EXECUTE ON PROCEDURE upsert_session_has_person TO 'ispyb_processing';
 
 GRANT EXECUTE ON PROCEDURE upsert_dc TO 'ispyb_processing';
 GRANT EXECUTE ON PROCEDURE retrieve_grid_info_for_dcg TO 'ispyb_processing';
 
-GRANT EXECUTE ON PROCEDURE update_container_unassign_all_for_beamline TO 'ispyb_processing';
+-- GRANT EXECUTE ON PROCEDURE update_container_unassign_all_for_beamline TO 'ispyb_processing';
 
 GRANT EXECUTE ON PROCEDURE upsert_sample TO 'ispyb_processing';
 GRANT EXECUTE ON PROCEDURE upsert_dewar_v2 TO 'ispyb_processing';

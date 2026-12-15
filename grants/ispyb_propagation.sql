@@ -33,7 +33,6 @@ GRANT SELECT ON DataCollection TO ispyb_propagation;
 GRANT SELECT ON EnergyScan TO ispyb_propagation;
 GRANT SELECT ON XFEFluorescenceSpectrum TO ispyb_propagation;
 GRANT SELECT ON RobotAction TO ispyb_propagation;
-GRANT SELECT ON BeamlineAction TO ispyb_propagation;
 GRANT SELECT, INSERT ON SessionType TO ispyb_propagation;
 GRANT SELECT ON UserGroup_has_LDAPSearchParameters TO ispyb_propagation;
 GRANT SELECT ON LDAPSearchParameters TO ispyb_propagation;
