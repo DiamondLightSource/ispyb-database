@@ -24,5 +24,3 @@ GRANT SELECT, INSERT, UPDATE ON EventChain TO ispyb_ssx_writer;
 GRANT SELECT, INSERT, UPDATE ON Event TO ispyb_ssx_writer;
 
 GRANT SELECT, INSERT, UPDATE ON Component TO ispyb_ssx_writer;
-GRANT SELECT, INSERT, UPDATE ON SampleComposition TO ispyb_ssx_writer;
-GRANT SELECT, INSERT, UPDATE ON CrystalComposition TO ispyb_ssx_writer;

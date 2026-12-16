@@ -20,7 +20,6 @@ GRANT SELECT ON BF_system_beamline TO ispyb_web_verify_tests;
 
 GRANT SELECT ON BLSample TO ispyb_web_verify_tests;
 GRANT SELECT ON BLSampleImageScore TO ispyb_web_verify_tests;
-GRANT SELECT ON BLSampleImageMeasurement TO ispyb_web_verify_tests;
 GRANT SELECT ON BLSampleType_has_Component TO ispyb_web_verify_tests;
 GRANT SELECT ON BLSampleImage TO ispyb_web_verify_tests;
 GRANT SELECT ON BLSampleGroup TO ispyb_web_verify_tests;
