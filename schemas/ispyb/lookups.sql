@@ -13,7 +13,7 @@
 
 SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 /*!40000 ALTER TABLE `AdminVar` DISABLE KEYS */;
-INSERT INTO `AdminVar` (`varId`, `name`, `value`) VALUES (4,'schemaVersion','6.0.0');
+INSERT INTO `AdminVar` (`varId`, `name`, `value`) VALUES (4,'schemaVersion','6.0.1');
 /*!40000 ALTER TABLE `AdminVar` ENABLE KEYS */;
 COMMIT;
 SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
@@ -334,7 +334,9 @@ INSERT INTO `SchemaStatus` (`schemaStatusId`, `scriptName`, `schemaStatus`, `rec
 (360,'2026_04_13_AdminVar_bump_version.sql','DONE','2026-12-15 13:40:51'),
 (361,'2026_10_29_Atlas_type.sql','DONE','2026-12-15 13:40:51'),
 (362,'2026_12_14_Drop_unused_tables.sql','DONE','2026-12-15 13:40:51'),
-(363,'2026_12_15_AdminVar_bump_version.sql','DONE','2026-12-15 13:40:51');
+(363,'2026_12_15_AdminVar_bump_version.sql','DONE','2026-12-15 13:40:51'),
+(364,'2026_12_16_Recreate_some_unused_tables.sql','DONE','2026-12-16 16:53:43'),
+(365,'2026_12_17_AdminVar_bump_version.sql','DONE','2026-12-16 16:53:43');
 /*!40000 ALTER TABLE `SchemaStatus` ENABLE KEYS */;
 COMMIT;
 SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
