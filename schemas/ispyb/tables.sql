@@ -239,6 +239,34 @@ CREATE TABLE `AutoProcScaling_has_Int` (
   CONSTRAINT `AutoProcScaling_has_IntFk2` FOREIGN KEY (`autoProcIntegrationId`) REFERENCES `AutoProcIntegration` (`autoProcIntegrationId`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `BF_automationError`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `BF_automationError` (
+  `automationErrorId` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `errorType` varchar(40) NOT NULL,
+  `solution` text DEFAULT NULL,
+  PRIMARY KEY (`automationErrorId`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `BF_automationFault`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `BF_automationFault` (
+  `automationFaultId` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `automationErrorId` int(10) unsigned DEFAULT NULL,
+  `containerId` int(10) unsigned DEFAULT NULL,
+  `severity` enum('1','2','3') DEFAULT NULL,
+  `stacktrace` text DEFAULT NULL,
+  `resolved` tinyint(1) DEFAULT NULL,
+  `faultTimeStamp` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`automationFaultId`),
+  KEY `BF_automationFault_ibfk1` (`automationErrorId`),
+  KEY `BF_automationFault_ibfk2` (`containerId`),
+  CONSTRAINT `BF_automationFault_ibfk1` FOREIGN KEY (`automationErrorId`) REFERENCES `BF_automationError` (`automationErrorId`),
+  CONSTRAINT `BF_automationFault_ibfk2` FOREIGN KEY (`containerId`) REFERENCES `Container` (`containerId`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `BF_component`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -474,6 +502,26 @@ CREATE TABLE `BLSampleImage` (
   CONSTRAINT `BLSampleImage_fk1` FOREIGN KEY (`blSampleId`) REFERENCES `BLSample` (`blSampleId`) ON DELETE NO ACTION ON UPDATE NO ACTION,
   CONSTRAINT `BLSampleImage_fk2` FOREIGN KEY (`containerInspectionId`) REFERENCES `ContainerInspection` (`containerInspectionId`),
   CONSTRAINT `BLSampleImage_fk3` FOREIGN KEY (`blSampleImageScoreId`) REFERENCES `BLSampleImageScore` (`blSampleImageScoreId`) ON DELETE NO ACTION ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `BLSampleImageAnalysis`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `BLSampleImageAnalysis` (
+  `blSampleImageAnalysisId` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `blSampleImageId` int(11) unsigned DEFAULT NULL,
+  `oavSnapshotBefore` varchar(255) DEFAULT NULL,
+  `oavSnapshotAfter` varchar(255) DEFAULT NULL,
+  `deltaX` int(11) DEFAULT NULL,
+  `deltaY` int(11) DEFAULT NULL,
+  `goodnessOfFit` float DEFAULT NULL,
+  `scaleFactor` float DEFAULT NULL,
+  `resultCode` varchar(15) DEFAULT NULL,
+  `matchStartTimeStamp` timestamp NULL DEFAULT current_timestamp(),
+  `matchEndTimeStamp` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`blSampleImageAnalysisId`),
+  KEY `BLSampleImageAnalysis_ibfk1` (`blSampleImageId`),
+  CONSTRAINT `BLSampleImageAnalysis_ibfk1` FOREIGN KEY (`blSampleImageId`) REFERENCES `BLSampleImage` (`blSampleImageId`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `BLSampleImageAutoScoreClass`;
@@ -737,6 +785,24 @@ CREATE TABLE `BeamLineSetup` (
   PRIMARY KEY (`beamLineSetupId`),
   KEY `BeamLineSetup_ibfk_1` (`detectorId`),
   CONSTRAINT `BeamLineSetup_ibfk_1` FOREIGN KEY (`detectorId`) REFERENCES `Detector` (`detectorId`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `BeamlineAction`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `BeamlineAction` (
+  `beamlineActionId` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `sessionId` int(11) unsigned DEFAULT NULL,
+  `startTimestamp` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `endTimestamp` timestamp NOT NULL DEFAULT '0000-00-00 00:00:00',
+  `message` varchar(255) DEFAULT NULL,
+  `parameter` varchar(50) DEFAULT NULL,
+  `value` varchar(30) DEFAULT NULL,
+  `loglevel` enum('DEBUG','CRITICAL','INFO') DEFAULT NULL,
+  `status` enum('PAUSED','RUNNING','TERMINATED','COMPLETE','ERROR','EPICSFAIL') DEFAULT NULL,
+  PRIMARY KEY (`beamlineActionId`),
+  KEY `BeamlineAction_ibfk1` (`sessionId`),
+  CONSTRAINT `BeamlineAction_ibfk1` FOREIGN KEY (`sessionId`) REFERENCES `BLSession` (`sessionId`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `CTF`;
@@ -2119,6 +2185,26 @@ CREATE TABLE `MillingStepName` (
   PRIMARY KEY (`millingStepNameId`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Milling step names and recipes';
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `ModelBuilding`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `ModelBuilding` (
+  `modelBuildingId` int(11) unsigned NOT NULL AUTO_INCREMENT COMMENT 'Primary key (auto-incremented)',
+  `phasingAnalysisId` int(11) unsigned NOT NULL COMMENT 'Related phasing analysis item',
+  `phasingProgramRunId` int(11) unsigned NOT NULL COMMENT 'Related program item',
+  `spaceGroupId` int(10) unsigned DEFAULT NULL COMMENT 'Related spaceGroup',
+  `lowRes` double DEFAULT NULL,
+  `highRes` double DEFAULT NULL,
+  `recordTimeStamp` datetime DEFAULT NULL COMMENT 'Creation or last update date/time',
+  PRIMARY KEY (`modelBuildingId`),
+  KEY `ModelBuilding_FKIndex1` (`phasingAnalysisId`),
+  KEY `ModelBuilding_FKIndex2` (`phasingProgramRunId`),
+  KEY `ModelBuilding_FKIndex3` (`spaceGroupId`),
+  CONSTRAINT `ModelBuilding_phasingAnalysisfk_1` FOREIGN KEY (`phasingAnalysisId`) REFERENCES `PhasingAnalysis` (`phasingAnalysisId`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `ModelBuilding_phasingProgramRunfk_1` FOREIGN KEY (`phasingProgramRunId`) REFERENCES `PhasingProgramRun` (`phasingProgramRunId`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `ModelBuilding_spaceGroupfk_1` FOREIGN KEY (`spaceGroupId`) REFERENCES `SpaceGroup` (`spaceGroupId`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `MotionCorrection`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -3334,6 +3420,17 @@ CREATE TABLE `ShippingHasSession` (
   CONSTRAINT `ShippingHasSession_ibfk_1` FOREIGN KEY (`shippingId`) REFERENCES `Shipping` (`shippingId`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `ShippingHasSession_ibfk_2` FOREIGN KEY (`sessionId`) REFERENCES `BLSession` (`sessionId`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `Sleeve`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `Sleeve` (
+  `sleeveId` tinyint(3) unsigned NOT NULL COMMENT 'The unique sleeve id 1...255 which also identifies its home location in the freezer',
+  `location` tinyint(3) unsigned DEFAULT NULL COMMENT 'NULL == freezer, 1...255 for local storage locations',
+  `lastMovedToFreezer` timestamp NOT NULL DEFAULT current_timestamp(),
+  `lastMovedFromFreezer` timestamp NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`sleeveId`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci COMMENT='Registry of ice-filled sleeves used to cool plates whilst on the goniometer';
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `SpaceGroup`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
